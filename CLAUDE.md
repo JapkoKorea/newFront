@@ -7,7 +7,7 @@
 | 레이어 | 기술 | 포트 |
 |--------|------|------|
 | Frontend | Next.js 15 + App Router | 3000 |
-| Backend | FastAPI + Uvicorn | 8000 |
+| Backend | FastAPI + Uvicorn | 5000 (로컬), 8000 (컨테이너) |
 | UI | Tailwind CSS + Radix UI (`@/components/ui/`) | — |
 | 지도 | Google Maps JavaScript API | — |
 | 인증 | Kakao OAuth + JWT | — |
@@ -128,6 +128,7 @@ japan-taxi-tour/
 │   └── scripts/                # 일회성 스크립트
 ├── mobile/                     # Flutter 앱 (현재 보류)
 ├── public/assets/              # 상품 대표 이미지
+├── docs/                       # 기획·정책·배포 문서 (DEPLOY, DB_DESIGN 등)
 ├── package.json
 └── .env / .env.local           # git 제외
 ```

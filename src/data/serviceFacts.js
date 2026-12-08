@@ -6,7 +6,7 @@
 //
 // 숫자는 src/lib/pricing.js 에서 온다. 요금이 바뀌면 그 파일만 고친다.
 // 확인되지 않은 약속(보험, 카시트 준비, 우천 환불 등)은 넣지 않는다. 운영에서 확인되면
-// FAQ_GROUPS 에 문답을 하나 추가한다. 기획 배경은 SEO_GEO_PLAN.md 참고.
+// FAQ_GROUPS 에 문답을 하나 추가한다. 기획 배경은 docs/SEO_GEO_PLAN.md 참고.
 
 import {
   HOURLY_RATE,

@@ -51,7 +51,7 @@ public/assets/                           heroImage 가 가리키는 정적 이�
 
 ## DB 카탈로그와의 관계
 
-필드명은 `DB_DESIGN.md`의 `courses` 테이블(`hero_image_url`, `deposit_krw`,
+필드명은 `docs/DB_DESIGN.md`의 `courses` 테이블(`hero_image_url`, `deposit_krw`,
 `base_price_jpy`, `is_active` 등)과 정렬돼 있다. 추후 정적 데이터를
 DB 카탈로그로 옮길 때 `registry.js`의 조회 함수만 API 호출로 교체하면
 렌더(`ProductDetailClient`)는 그대로 재사용된다.
