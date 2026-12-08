@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input.jsx'
 import { Label } from '@/components/ui/label.jsx'
 import { Textarea } from '@/components/ui/textarea.jsx'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select.jsx'
-import { X, ChevronLeft, ChevronRight, Navigation, MapPin, Clock, Users, AlertTriangle, Loader2, Luggage } from 'lucide-react'
+import { X, ChevronLeft, ChevronRight, MapPin, Clock, Users, AlertTriangle, Loader2, Luggage } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { getLocalDateString } from '@/lib/date.js'
 import MapContainer from '@/components/MapContainer.jsx'
@@ -232,7 +232,7 @@ export default function TransferBooking({ isOpen = false, onClose, displayMode =
 
   const contentClassName = displayMode === 'modal'
     ? `${SHEET_PANEL} max-w-6xl`
-    : 'bg-white rounded-lg w-full border shadow-sm'
+    : 'w-full bg-white sm:rounded-lg sm:border sm:shadow-sm'
 
   return (
     <div
@@ -244,21 +244,23 @@ export default function TransferBooking({ isOpen = false, onClose, displayMode =
         onMouseDown={(e) => e.stopPropagation()}
       >
         {/* 헤더 */}
-        <div className="flex justify-between items-center p-6 border-b">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900">송영서비스 요청</h2>
-            <p className="text-sm text-gray-500 mt-1">출발지·도착지를 지도에서 지정하면, 기사님이 요금을 안내해 드립니다.</p>
+        <div className="flex items-center justify-between gap-3 border-b p-4 sm:p-6">
+          <div className="min-w-0">
+            <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">송영서비스 요청</h2>
+            <p className="mt-1 text-sm text-gray-500">출발지·도착지를 지도에서 지정하면, 기사님이 요금을 안내해 드립니다.</p>
           </div>
           <Button variant="ghost" size="touchIcon" aria-label="송영 예약 닫기" onClick={onClose}>
             <X className="h-5 w-5" aria-hidden="true" />
           </Button>
         </div>
 
-        {/* 진행 단계 */}
-        <div className="p-6 border-b space-y-4">
+        {/* 진행 단계. 좁은 화면에서는 단계 이름이 세 줄로 꺾이므로 숫자만 두고,
+            현재 단계 이름은 진행률 줄에 함께 적는다(TaxiBooking 과 같은 방식). */}
+        <div className="space-y-3 border-b p-4 sm:space-y-4 sm:p-6">
           <div>
-            <div className="flex justify-between text-sm text-gray-600 mb-2">
-              <span>진행률</span>
+            <div className="mb-2 flex justify-between text-sm text-gray-600">
+              <span className="sm:hidden">{currentStep}/3 · {stepLabels[currentStep - 1]}</span>
+              <span className="hidden sm:inline">진행률</span>
               <span>{progressPercent}%</span>
             </div>
             <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
@@ -267,22 +269,22 @@ export default function TransferBooking({ isOpen = false, onClose, displayMode =
           </div>
           <div className="flex items-center justify-center">
             {[1, 2, 3].map((step) => (
-              <div key={step} className="flex items-center">
+              <div key={step} className="flex items-center" aria-current={currentStep === step ? 'step' : undefined}>
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
                   currentStep >= step ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-600'
                 }`}>
                   {step}
                 </div>
-                <div className={`ml-2 text-sm ${currentStep >= step ? 'text-blue-600' : 'text-gray-400'}`}>
+                <div className={`ml-2 hidden text-sm sm:block ${currentStep >= step ? 'text-blue-600' : 'text-gray-400'}`}>
                   {stepLabels[step - 1]}
                 </div>
-                {step < 3 && <div className="w-12 h-px bg-gray-300 mx-4" />}
+                {step < 3 && <div className="mx-2 h-px w-4 bg-gray-300 sm:mx-4 sm:w-12" />}
               </div>
             ))}
           </div>
         </div>
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           {/* 검증 오류 */}
           {showValidation && currentStepErrors.length > 0 && (
             <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
@@ -325,20 +327,6 @@ export default function TransferBooking({ isOpen = false, onClose, displayMode =
           {currentStep === 1 && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="space-y-5">
-                {/* 안내 */}
-                <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-                  <div className="flex items-start gap-2">
-                    <Navigation className="h-5 w-5 text-blue-600 mt-0.5 shrink-0" />
-                    <div>
-                      <h4 className="font-semibold text-blue-800 mb-1">송영서비스 안내</h4>
-                      <p className="text-sm text-blue-700">
-                        출발지와 도착지를 지도에서 선택해 주세요. 경유지가 있으면 추가할 수 있어요.
-                        요청 후 기사님이 확인하여 요금을 안내드립니다.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
                 {/* 출발지 */}
                 <div>
                   <div className="flex items-center justify-between">
@@ -580,7 +568,6 @@ export default function TransferBooking({ isOpen = false, onClose, displayMode =
                     onChange={(e) => setData(prev => ({ ...prev, name: e.target.value }))}
                     className="mt-1 border-2 border-blue-300 bg-white focus-visible:ring-blue-500"
                   />
-                  <p className="mt-1 text-xs text-gray-600">예약 확인을 위해 이름은 필수 입력입니다.</p>
                 </div>
                 <div>
                   <Label htmlFor="transfer-phone">연락처 (선택)</Label>

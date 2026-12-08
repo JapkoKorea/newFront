@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Button } from '@/components/ui/button.jsx'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card.jsx'
 import { Input } from '@/components/ui/input.jsx'
@@ -103,8 +103,6 @@ const TaxiBooking = ({ isOpen = false, onClose, initialDraft = null, displayMode
   const [selectionModeRequest, setSelectionModeRequest] = useState(null)
   const [showBieiPairWarning, setShowBieiPairWarning] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const jumboByLuggageAlertedRef = useRef(false)
-  const winter4wdAlertedRef = useRef(false)
   const [placeCoordinates, setPlaceCoordinates] = useState({
     departure: COORDS_DICT['비에이역'] || null,
     destination: null,
@@ -295,28 +293,6 @@ const TaxiBooking = ({ isOpen = false, onClose, initialDraft = null, displayMode
     setBookingData((prev) => (prev.course ? prev : { ...prev, course: 'custom' }))
     if (currentStep < 2) setCurrentStep(2)
   }, [skipCourseStep, currentStep])
-
-  useEffect(() => {
-    if (isJumboByLuggage && !jumboByLuggageAlertedRef.current) {
-      alert('4인 이하라도 캐리어가 있으면 점보택시로 배차됩니다.')
-      jumboByLuggageAlertedRef.current = true
-      return
-    }
-    if (!isJumboByLuggage) {
-      jumboByLuggageAlertedRef.current = false
-    }
-  }, [isJumboByLuggage])
-
-  useEffect(() => {
-    if (requiresWinter4wd && !winter4wdAlertedRef.current) {
-      alert('백은장이 경로에 포함되고 1~3월(3월 포함) 일정인 경우 4륜구동 차량으로 진행됩니다.')
-      winter4wdAlertedRef.current = true
-      return
-    }
-    if (!requiresWinter4wd) {
-      winter4wdAlertedRef.current = false
-    }
-  }, [requiresWinter4wd])
 
   const handleInputChange = (field, value, coords = null) => {
     const nextDeparture = field === 'departure' ? value : bookingData.departure
@@ -587,7 +563,7 @@ const TaxiBooking = ({ isOpen = false, onClose, initialDraft = null, displayMode
 
   const contentClassName = displayMode === 'modal'
     ? `${SHEET_PANEL} max-w-6xl`
-    : 'bg-white rounded-lg w-full border shadow-sm'
+    : 'w-full bg-white sm:rounded-lg sm:border sm:shadow-sm'
 
   return (
     <div
@@ -652,7 +628,7 @@ const TaxiBooking = ({ isOpen = false, onClose, initialDraft = null, displayMode
           </div>
         </div>
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           {showValidation && currentStepErrors.length > 0 && (
             <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
               <p className="text-sm font-semibold text-amber-800">입력 확인이 필요해요</p>
@@ -720,7 +696,7 @@ const TaxiBooking = ({ isOpen = false, onClose, initialDraft = null, displayMode
                               {course.description}
                             </span>
                             <span className="mt-1.5 block truncate text-xs text-gray-500">
-                              {course.departure} → {course.destination}
+                              {course.departure && course.destination ? `${course.departure} → ${course.destination}` : ''}
                               {course.spots.length > 0
                                 ? ` · ${course.spots.slice(0, 2).join(' · ')}${course.spots.length > 2 ? ` 외 ${course.spots.length - 2}곳` : ''}`
                                 : ''}
@@ -1145,7 +1121,7 @@ const TaxiBooking = ({ isOpen = false, onClose, initialDraft = null, displayMode
                       <p className="text-xs text-yellow-700">최종 비용</p>
                       <p className="text-2xl font-bold text-yellow-800">{depositKrw.toLocaleString()}원</p>
                     </div>
-                    <p className="text-xs text-gray-500">※ 최소 2시간 기준으로 계산되며, 현장 결제 금액은 이용 조건에 따라 달라질 수 있습니다.</p>
+                    <p className="text-xs text-gray-500">현장 결제 금액은 이용 조건에 따라 달라질 수 있습니다.</p>
                   </div>
                 </div>
               </section>

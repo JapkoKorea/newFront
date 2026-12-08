@@ -9,7 +9,7 @@ export default function TransferBookingPageClient() {
   useHideFloatingActions()
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-20 pb-12 px-4">
+    <div className="min-h-screen bg-gray-50 pt-16 pb-12 sm:px-4 sm:pt-20">
       <div className="max-w-6xl mx-auto">
         <TransferBooking
           displayMode="page"
