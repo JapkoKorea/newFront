@@ -26,6 +26,8 @@ import { tourCourses } from '@/data/tourCourses.js'
 import CourseSelectModal from '@/components/CourseSelectModal.jsx'
 import ReviewList from '@/components/ReviewList.jsx'
 import { useAppShell, useDeclareBottomBar } from '@/lib/appShell.jsx'
+import KeyFacts from '@/components/KeyFacts.jsx'
+import { KEY_FACTS } from '@/data/serviceFacts.js'
 
 const SEASON_COLOR = {
   winter: 'bg-blue-100 text-blue-800',
@@ -48,6 +50,20 @@ const won = (value) => `${value.toLocaleString('ko-KR')}원`
  * collapsible 을 주면 접힌 상태로 시작한다. 안내·규정·FAQ 처럼 필요할 때만 펼쳐
  * 보는 블록이 펼쳐진 채 쌓여 있으면 페이지가 모바일에서 8화면을 넘어간다.
  */
+/**
+ * 상품별 한눈에 보기. 시간당 요금 상품은 공용 사실을 그대로 쓰고,
+ * 전세 정액 상품은 요금과 이용 시간 줄을 상품 요금표로 바꾼다.
+ */
+function productKeyFacts(product) {
+  if (!product.charterPricing?.length) return KEY_FACTS
+  const charter = product.charterPricing.map((tier) => `${tier.durationLabel} ${yen(tier.priceJpy)}`).join(' · ')
+  return KEY_FACTS.map((fact) => {
+    if (fact.label === '요금') return { ...fact, value: charter }
+    if (fact.label === '이용 시간') return { ...fact, value: product.durationLabel }
+    return fact
+  })
+}
+
 function Section({ icon: Icon, title, children, collapsible = false }) {
   if (collapsible) {
     return (
@@ -239,6 +255,10 @@ export default function ProductDetailClient({ product }) {
             </a>
           ) : null}
         </div>
+
+        {/* 한눈에 보기 — 요금·이용 시간·예약금·출발 조건. 접지 않는다.
+            검색엔진과 AI 답변이 상품 페이지에서 가장 먼저 찾는 정보다. */}
+        <KeyFacts className="mt-8" facts={productKeyFacts(product)} />
 
         {/* 핵심 특징 */}
         {product.highlights.length > 0 ? (

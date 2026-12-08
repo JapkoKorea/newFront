@@ -4,19 +4,35 @@
 // 배포 도메인이 바뀌었을 때 구조화 데이터만 옛 주소를 가리키게 된다.
 
 import { SITE_URL } from '@/lib/site.js'
+import { COMPANY } from '@/data/company.js'
+import { SERVICE_SUMMARY } from '@/data/serviceFacts.js'
 
 export function buildOrganizationSchema() {
+  // logo 는 실제 파일이 생기면 넣는다. 없는 주소를 넣으면 구조화 데이터 오류가 난다.
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: '잽코 택시투어',
+    name: COMPANY.serviceName,
     url: SITE_URL,
-    logo: `${SITE_URL}/logo.png`,
+    description: SERVICE_SUMMARY,
+    areaServed: ['비에이(美瑛)', '후라노(富良野)', '아사히카와(旭川)'],
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',
-      availableLanguage: ['Korean', 'Japanese'],
+      ...(COMPANY.phone ? { telephone: COMPANY.phone } : {}),
+      availableLanguage: ['Korean'],
     },
+  }
+}
+
+/** 사이트 이름. 검색 결과에 도메인 대신 서비스 이름이 나오게 한다. 홈에만 넣는다. */
+export function buildWebSiteSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: COMPANY.serviceName,
+    url: SITE_URL,
+    inLanguage: 'ko',
   }
 }
 

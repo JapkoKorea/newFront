@@ -11,11 +11,13 @@ Next.js 15 + App Router 기반 프론트엔드. 비에이 택시투어 예약 UI
 
 | 경로 | 파일 | 렌더링 |
 |------|------|--------|
-| `/` | `app/page.jsx` | Client (일반 스크롤 랜딩) |
+| `/` | `app/page.jsx` → `components/HomePageClient.jsx` | Server(metadata) + Client 본문 |
 | `/products` | `app/products/page.jsx` | Server + Client 필터 |
 | `/products/[slug]` | `app/products/[slug]/page.jsx` | SSG |
 | `/booking` | `app/booking/page.jsx` | Client (force-dynamic) |
 | `/pricing` | `app/pricing/page.jsx` | Client (dynamic ssr:false) |
+| `/faq` | `app/faq/page.jsx` | Server (이용 안내, 문장은 `data/serviceFacts.js`) |
+| `/llms.txt` | `app/llms.txt/route.js` | Static (AI용 사이트 요약) |
 | `/payments` `/success` `/fail` | `app/payments/**` | Client (dynamic ssr:false) |
 | `/reservations` | `app/reservations/page.jsx` | Client (dynamic ssr:false) |
 | `/reviews` | `app/reviews/page.jsx` | Client |
@@ -44,6 +46,8 @@ Next.js 15 + App Router 기반 프론트엔드. 비에이 택시투어 예약 UI
 
 ## 핵심 규칙
 
+- 요금·예약금·규정 같은 사실 문장은 `src/data/serviceFacts.js` 에서 가져온다. 화면에 손으로 다시 적지 말 것 (`SEO_GEO_PLAN.md`)
+- canonical 은 각 페이지 metadata 에서 지정한다. 루트 레이아웃에 두면 모든 페이지가 홈을 원본으로 선언한다
 - 함수형 컴포넌트 + 훅만 사용
 - 스타일: Tailwind 클래스만 (인라인 `style` 객체 금지, 단 동적 transform 제외)
 - UI 기본 요소: `@/components/ui/`에서 import (`Button`, `Dialog` 등)

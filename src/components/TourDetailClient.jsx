@@ -78,26 +78,28 @@ export default function TourDetailClient({ course, spotGuideData, fixedRouteProf
 
         <div className="mb-8 rounded-xl border bg-gray-50 p-4 space-y-3">
           <div className="flex justify-between text-sm text-gray-600">
-            <span>예약 진행 단계</span>
-            <span>1 / 3</span>
+            {/* 좁은 화면에서는 단계 이름이 꺾이므로 현재 단계 이름만 이 줄에 적는다 */}
+            <span className="sm:hidden">1/3 · 코스 확인/설정</span>
+            <span className="hidden sm:inline">예약 진행 단계</span>
+            <span className="hidden sm:inline">1 / 3</span>
           </div>
           <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
             <div className="h-full bg-yellow-500" style={{ width: '34%' }} />
           </div>
-          <div className="flex items-center justify-center gap-4 text-xs sm:text-sm">
+          <div className="flex items-center justify-center gap-2 text-sm sm:gap-4">
             <div className="flex items-center gap-2 text-yellow-700 font-medium">
               <span className="w-7 h-7 rounded-full bg-yellow-500 text-white flex items-center justify-center text-xs font-bold">1</span>
-              <span>코스 확인/설정</span>
+              <span className="hidden sm:inline">코스 확인/설정</span>
             </div>
-            <div className="w-8 h-px bg-gray-300" />
+            <div className="w-4 h-px bg-gray-300 sm:w-8" />
             <div className="flex items-center gap-2 text-gray-400">
               <span className="w-7 h-7 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-xs font-bold">2</span>
-              <span>예약 입력</span>
+              <span className="hidden sm:inline">예약 입력</span>
             </div>
-            <div className="w-8 h-px bg-gray-300" />
+            <div className="w-4 h-px bg-gray-300 sm:w-8" />
             <div className="flex items-center gap-2 text-gray-400">
               <span className="w-7 h-7 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-xs font-bold">3</span>
-              <span>예약 확인</span>
+              <span className="hidden sm:inline">예약 확인</span>
             </div>
           </div>
         </div>
@@ -143,10 +145,10 @@ export default function TourDetailClient({ course, spotGuideData, fixedRouteProf
           <div className="p-5 bg-green-50 rounded-xl">
             <h2 className="font-bold text-green-800 mb-3">포함 사항</h2>
             <ul className="space-y-2 text-sm text-green-700">
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0" aria-hidden="true" />전문 기사/가이드 동행</li>
+              <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0" aria-hidden="true" />현지 기사님 운전</li>
               <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0" aria-hidden="true" />차량 이용 (에어컨/히터)</li>
               <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0" aria-hidden="true" />코스 내 이동 일체</li>
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0" aria-hidden="true" />한국어 대응</li>
+              <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0" aria-hidden="true" />한국어 예약·상담 (현지에서는 번역기로 소통)</li>
             </ul>
           </div>
           <div className="p-5 bg-gray-50 rounded-xl">

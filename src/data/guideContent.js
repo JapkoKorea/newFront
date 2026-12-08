@@ -1,12 +1,21 @@
 // 홋카이도 관광 가이드 페이지 콘텐츠 데이터
 // 각 항목은 /guide/:slug 라우트에서 사용됨
+//
+// 요금·이용 조건 같은 사실은 lib/pricing.js, data/serviceFacts.js 에서 가져온다.
+// 내용을 고치면 해당 페이지의 lastModified 도 고친다(사이트맵과 Article 구조화 데이터에 쓰인다).
+
+import { HOURLY_RATE } from '@/lib/pricing.js'
+import { MIN_HOURS } from '@/data/serviceFacts.js'
+
+const STANDARD = `${HOURLY_RATE['일반차량'].toLocaleString('ko-KR')}엔`
+const JUMBO = `${HOURLY_RATE['점보택시'].toLocaleString('ko-KR')}엔`
 
 export const guidePages = {
   biei: {
     slug: 'biei',
     title: '비에이(美瑛) 관광 완전 가이드',
     description: '홋카이도 비에이의 관광 명소, 베스트 시즌, 이동 방법, 사진 명소까지 총정리. 패치워크 언덕부터 청의 호수까지.',
-    lastModified: '2025-03-01',
+    lastModified: '2026-11-03',
     hero: '비에이는 홋카이도 중앙부에 위치한 소도시로, 완만한 구릉지대에 펼쳐진 꽃밭과 나무들이 어우러진 파스텔 풍경으로 유명합니다. 아사히카와에서 차로 30분 거리에 있어 당일치기로도 충분히 둘러볼 수 있습니다.',
     sections: [
       {
@@ -40,17 +49,17 @@ export const guidePages = {
           {
             name: '겨울 (12~3월)',
             description: '순백의 설원과 눈 쌓인 나무들. 청의 호수 라이트업, 흰수염폭포 빙결. 관광객이 적어 여유롭습니다.',
-            bestSeason: 'winter',
+            bestSeason: null,
           },
           {
             name: '여름 (7~8월)',
             description: '꽃밭 최성수기. 사계채언덕과 패치워크의 길이 형형색색으로 물듭니다. 관광객이 가장 많습니다.',
-            bestSeason: 'summer',
+            bestSeason: null,
           },
           {
             name: '봄·가을 (4~5월, 10월)',
             description: '비교적 혼잡하지 않아 여유로운 관광 가능. 봄에는 파종 직후 가지런한 밭 풍경, 가을에는 수확 색감이 특징입니다.',
-            bestSeason: 'all_season',
+            bestSeason: null,
           },
         ],
       },
@@ -59,7 +68,7 @@ export const guidePages = {
         items: [
           {
             name: '택시·전세차',
-            description: '가장 효율적인 방법. 대중교통으로 접근하기 어려운 명소까지 직접 이동 가능. 잽코 택시투어를 이용하면 한국어 가이드와 함께 합니다.',
+            description: `가장 효율적인 방법. 대중교통으로 가기 어려운 명소까지 바로 이동합니다. 잽코 택시투어는 일반 택시 시간당 ${STANDARD}, 최소 ${MIN_HOURS}시간부터이며, 예약은 한국어로 하고 현지에서는 번역기로 기사님과 소통합니다.`,
             bestSeason: null,
           },
           {
@@ -181,7 +190,7 @@ export const guidePages = {
     slug: 'taxi-vs-rental-car',
     title: '비에이·후라노 택시투어 vs 렌터카 — 직접 비교',
     description: '비에이·후라노 여행, 렌터카와 택시투어 중 어떤 게 나을까? 비용, 편의성, 겨울 안전성, 언어 문제 등 실질적인 비교.',
-    lastModified: '2025-03-01',
+    lastModified: '2026-11-03',
     hero: '비에이·후라노는 대중교통으로 다니기 어려운 지역입니다. 결국 렌터카 아니면 택시/전세차 중 선택해야 합니다. 어떤 상황에 어떤 선택이 맞는지 정리합니다.',
     sections: [
       {
@@ -194,7 +203,7 @@ export const guidePages = {
           },
           {
             name: '택시투어',
-            description: '차량+기사+가이드 일체형. 인원수에 관계없이 정해진 요금. 주차비·연료비 별도 없음. 인원이 많을수록 1인당 비용이 낮아져 3인 이상부터는 렌터카와 비슷하거나 저렴해지는 경우도 있습니다.',
+            description: `차량과 기사님이 함께 오는 전세 택시. 4인까지는 일반 택시 시간당 ${STANDARD}, 5인 이상은 점보 택시 ${JUMBO}로 인원이 늘어도 요금이 크게 오르지 않습니다. 주차비·연료비는 따로 없습니다. 인원이 많을수록 1인당 비용이 낮아져 3인 이상부터는 렌터카와 비슷해지는 경우도 있습니다.`,
             bestSeason: null,
           },
         ],
@@ -209,7 +218,7 @@ export const guidePages = {
           },
           {
             name: '택시투어가 유리한 경우',
-            description: '겨울 설길이 걱정될 때. 일본어를 못할 때(네비, 현장 안내 모두 언어 장벽). 3인 이상 가족·단체일 때. 사진 포인트나 현지 정보를 가이드에게 듣고 싶을 때. 아이나 어르신 동반 여행.',
+            description: '겨울 설길이 걱정될 때. 일본어를 못할 때(네비, 현장 안내 모두 언어 장벽). 3인 이상 가족·단체일 때. 운전과 길 찾기를 맡기고 사진 명소만 골라 돌고 싶을 때. 아이나 어르신 동반 여행.',
             bestSeason: null,
           },
         ],
@@ -239,7 +248,7 @@ export const guidePages = {
           },
           {
             name: '이런 분께 택시투어 추천',
-            description: '겨울 방문 / 3인 이상 / 일본어 불편 / 가이드 정보 원함 / 아이·어르신 동반 / 사진 명소 효율적으로 돌고 싶음.',
+            description: '겨울 방문 / 3인 이상 / 일본 운전이 부담됨 / 아이·어르신 동반 / 사진 명소 효율적으로 돌고 싶음.',
             bestSeason: null,
           },
         ],

@@ -22,6 +22,7 @@ export async function generateMetadata({ params }) {
   return {
     title: `${course.name}`,
     description: `${course.name} — ${course.description} 출발: ${course.departure || '협의'}, 소요시간: ${course.duration}`,
+    alternates: { canonical: `/tours/${id}` },
   }
 }
 

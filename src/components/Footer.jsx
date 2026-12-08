@@ -9,6 +9,7 @@ const POLICY_LINKS = [
 
 const SERVICE_LINKS = [
   { href: '/pricing', label: '요금 안내' },
+  { href: '/faq', label: '이용 안내' },
   { href: '/reviews', label: '이용 후기' },
   { href: '/reservations', label: '예약 확인' },
 ]
@@ -27,9 +28,10 @@ function InfoItem({ label, value }) {
 export default function Footer() {
   return (
     <footer className="border-t border-gray-200 bg-gray-50">
-      <div className="mx-auto max-w-6xl px-4 py-10">
-        <div className="grid gap-8 md:grid-cols-3">
-          <div>
+      <div className="mx-auto max-w-6xl px-4 py-8 md:py-10">
+        {/* 폰에서는 링크 두 묶음을 나란히 둔다. 한 줄씩 쌓으면 푸터만 화면 한 장 반이 된다. */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-3 md:gap-8">
+          <div className="col-span-2 md:col-span-1">
             <p className="text-base font-bold text-gray-900">{COMPANY.serviceName}</p>
             <p className="mt-2 text-sm leading-relaxed text-gray-600">
               홋카이도 비에이·후라노 지역 전문 택시투어 예약 서비스입니다.

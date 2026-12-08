@@ -24,8 +24,8 @@ export const VEHICLE_TIERS = [
 
 /** 예약 수수료(예약금). 금액 기준은 src/lib/pricing.js 와 동일하게 유지한다. */
 export const RESERVATION_FEES = [
-  { label: '일반 예약', krw: BASE_DEPOSIT_KRW, desc: '일반적인 예약 시' },
-  { label: '전일 예약', krw: LAST_MINUTE_DEPOSIT_KRW, desc: '투어 1일 전 예약 시 (전일 오후 6시 이전 접수)' },
+  { label: '일반 예약', krw: BASE_DEPOSIT_KRW, desc: '투어 2일 전까지 예약 시' },
+  { label: '전일 예약', krw: LAST_MINUTE_DEPOSIT_KRW, desc: '투어 당일 또는 하루 전 예약 시' },
 ]
 
 export const RESERVATION_STEPS = [

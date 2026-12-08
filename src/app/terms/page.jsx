@@ -4,6 +4,7 @@ import { COMPANY, companyValue, contactLine } from '@/data/company.js'
 export const metadata = {
   title: '이용약관',
   description: '잽코 택시투어 서비스 이용약관입니다.',
+  alternates: { canonical: '/terms' },
 }
 
 export default function TermsPage() {

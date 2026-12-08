@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button.jsx'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card.jsx'
 import { Badge } from '@/components/ui/badge.jsx'
-import { CheckCircle2, Clock3, Coins, Loader2, Route, ShieldCheck, Users, Wallet } from 'lucide-react'
+import { Coins, Loader2, Wallet } from 'lucide-react'
 import { apiFetchJson } from '@/lib/api.js'
 import { getHourlyRate, HOURLY_RATE, getDepositKrw, isLastMinuteBooking, BASE_DEPOSIT_KRW, LAST_MINUTE_DEPOSIT_KRW } from '@/lib/pricing.js'
 import { PRICING_FAQ } from '@/data/pricingFaq.js'
@@ -235,6 +236,12 @@ function PricingDepositPage() {
                 </div>
               ))}
             </dl>
+            <Link
+              href="/faq"
+              className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-yellow-700 underline-offset-4 hover:underline"
+            >
+              예약·취소·이용 조건까지 전체 이용 안내 보기
+            </Link>
           </section>
 
           {/* 요금만 보고 예약하러 가는 사람은 시즌 상품부터 고르는 것이 맞다.
@@ -336,15 +343,6 @@ function PricingDepositPage() {
               </div>
             </section>
 
-            <section className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 md:p-5">
-              <h3 className="text-sm font-semibold text-amber-900">이용 규칙 안내</h3>
-              <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-sm text-amber-900">
-                <p className="rounded-lg bg-white/70 border border-amber-200 px-3 py-2">기본 예약금 <span className="font-semibold">15,000원</span> 선결제</p>
-                <p className="rounded-lg bg-white/70 border border-amber-200 px-3 py-2">최소 이용시간 <span className="font-semibold">2시간</span></p>
-                <p className="rounded-lg bg-white/70 border border-amber-200 px-3 py-2"><span className="font-semibold">5인 이상</span> 점보택시 필수</p>
-              </div>
-            </section>
-
             <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <Card className="lg:col-span-2 border-yellow-200 bg-white/95">
                 <CardHeader>
@@ -386,8 +384,6 @@ function PricingDepositPage() {
                       <p className="text-gray-700">방문지: <span className="font-semibold text-gray-900">{summary.selectedSpots.join(', ')}</span></p>
                     </div>
                   )}
-
-                  <p className="text-xs text-gray-500">* 이 화면은 확인 전용입니다. 금액/차량 변경은 예약 입력 화면에서만 가능합니다.</p>
 
                   <label className="flex items-start gap-2 rounded-lg border border-gray-200 bg-white p-3 text-sm text-gray-700 cursor-pointer">
                     <input
@@ -444,77 +440,6 @@ function PricingDepositPage() {
                       </div>
                     )
                   })}
-                </CardContent>
-              </Card>
-
-              <Card className="border-yellow-200">
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Coins className="h-5 w-5 text-yellow-600" />
-                    시간당 요금표
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="overflow-hidden rounded-xl border border-gray-200">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="bg-gray-50 text-gray-600">
-                          <th className="px-4 py-3 text-left font-medium">차량</th>
-                          <th className="px-4 py-3 text-left font-medium">탑승 인원</th>
-                          <th className="px-4 py-3 text-right font-medium">시간당 요금</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {[
-                          { name: '일반 택시', capacity: '4인 이하', rate: HOURLY_RATE['일반차량'] },
-                          { name: '사륜구동 차량', capacity: '4인 이하', rate: HOURLY_RATE['사륜구동 차량'] },
-                          { name: '점보 택시', capacity: '5인 이상', rate: HOURLY_RATE['점보택시'] },
-                        ].map((row) => (
-                          <tr key={row.name} className="border-t border-gray-100">
-                            <td className="px-4 py-3 font-semibold text-gray-900">{row.name}</td>
-                            <td className="px-4 py-3 text-gray-600">{row.capacity}</td>
-                            <td className="px-4 py-3 text-right text-gray-900">{row.rate.toLocaleString()}엔/시간</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <p className="mt-3 text-xs text-gray-500">
-                    요금은 계절과 무관하게 동일하게 적용됩니다. 5인 이상은 점보 택시가 필수이며,
-                    적설기에는 사륜구동 차량으로 배차될 수 있습니다.
-                  </p>
-                </CardContent>
-              </Card>
-            </section>
-
-            <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="border-yellow-200">
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Route className="h-5 w-5 text-yellow-600" />
-                    예약-결제 진행 흐름
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm text-gray-700">
-                  <p className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600" />1. 코스/시간/인원 입력</p>
-                  <p className="flex items-center gap-2"><Clock3 className="h-4 w-4 text-emerald-600" />2. 금액/차량 규칙 확인</p>
-                  <p className="flex items-center gap-2"><Wallet className="h-4 w-4 text-emerald-600" />3. 예약 생성 + 예약금 결제 진행</p>
-                  <p className="flex items-center gap-2"><Users className="h-4 w-4 text-emerald-600" />4. 결제 확인 후 예약 요청 상태 반영</p>
-                </CardContent>
-              </Card>
-
-              <Card className="border-yellow-200 bg-yellow-50/50">
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <ShieldCheck className="h-5 w-5 text-yellow-700" />
-                    고객 안내 문구(권장)
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="text-sm text-gray-700 space-y-2 leading-relaxed">
-                  <p>예약금(15,000원)은 예약 요청 접수를 위한 선결제 금액입니다.</p>
-                  <p>차량 요금은 예약 입력 단계에서 확정된 차량 및 이용 시간 기준으로 표시됩니다.</p>
-                  <p>이 화면에서는 결제 진행 여부만 선택할 수 있습니다.</p>
-                  <p>변경이 필요하면 예약 입력 화면으로 돌아가 수정해 주세요.</p>
                 </CardContent>
               </Card>
             </section>

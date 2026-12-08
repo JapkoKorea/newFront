@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = {
   title: '투어 상품',
   description: '비에이 지역 계절별 택시투어 상품을 확인하고 예약하세요.',
+  alternates: { canonical: '/products' },
 }
 
 export default async function ProductsPage({ searchParams }) {
