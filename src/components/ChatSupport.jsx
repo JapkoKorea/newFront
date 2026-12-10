@@ -102,7 +102,8 @@ const ChatSupport = ({ isOpen, onClose, reservationNumber = null }) => {
     setInputMessage('')
     try {
       const { message, botMessage } = await sendMessage(conversationId, body)
-      // 봇 응답은 같은 요청에서 돌아온다. 폴링을 기다리지 않고 바로 그린다.
+      // API 가 요청 안에서 봇 응답을 만들면(inline) 같이 돌아오니 바로 그린다.
+      // 서버가 워커로 응답을 만들면(worker) botMessage 는 null 이고 폴링으로 온다.
       mergeMessages(botMessage ? [message, botMessage] : [message])
     } catch (err) {
       if (err instanceof ChatAuthError) setIsLoggedIn(false)

@@ -479,7 +479,9 @@ export default function AdminDashboard() {
                   ) : (
                     [...conversations]
                       .sort((a, b) => {
-                        // 답변이 필요한 대화가 먼저, 그다음은 최근 순.
+                        // 봇이 담당자에게 넘긴 대화가 먼저, 그다음 운영자 답이 아직 없는 대화,
+                        // 그다음은 최근 순. 봇이 규칙으로 답한 대화는 한 번 훑어보면 된다.
+                        if (Boolean(a.needsAdmin) !== Boolean(b.needsAdmin)) return a.needsAdmin ? -1 : 1
                         if (a.unanswered !== b.unanswered) return a.unanswered ? -1 : 1
                         return String(b.lastMessageAt || '').localeCompare(String(a.lastMessageAt || ''))
                       })
@@ -496,9 +498,13 @@ export default function AdminDashboard() {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-medium text-gray-900">{item.userDisplayName}</span>
-                          {item.unanswered ? (
+                          {item.needsAdmin ? (
                             <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[11px] text-white">
                               답변 필요
+                            </span>
+                          ) : item.unanswered ? (
+                            <span className="rounded-full bg-gray-200 px-2 py-0.5 text-[11px] text-gray-700">
+                              자동 안내함
                             </span>
                           ) : null}
                         </div>

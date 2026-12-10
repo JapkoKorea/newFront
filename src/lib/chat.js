@@ -41,7 +41,8 @@ export async function fetchMessages(conversationId, afterId = 0) {
 
 /**
  * 메시지를 전송한다.
- * 서버가 봇의 1차 응답을 함께 만들어 주므로 둘 다 돌려준다.
+ * 서버가 요청 안에서 봇 응답을 만들면 botMessage 가 함께 온다. 서버가 워커로
+ * 응답을 만드는 설정이면 botMessage 는 null 이고, 응답은 폴링(fetchMessages)으로 온다.
  * @returns {{ message: object, botMessage: object | null, needsAdmin: boolean }}
  */
 export async function sendMessage(conversationId, body) {
