@@ -51,7 +51,7 @@ public/assets/                           heroImage 가 가리키는 정적 이�
 
 ## DB 카탈로그와의 관계
 
-필드명은 `docs/DB_DESIGN.md`의 `courses` 테이블(`hero_image_url`, `deposit_krw`,
+필드명은 API 저장소(japko-api) `docs/DB_DESIGN.md`의 `courses` 테이블(`hero_image_url`, `deposit_krw`,
 `base_price_jpy`, `is_active` 등)과 정렬돼 있다. 추후 정적 데이터를
 DB 카탈로그로 옮길 때 `registry.js`의 조회 함수만 API 호출로 교체하면
 렌더(`ProductDetailClient`)는 그대로 재사용된다.
@@ -65,7 +65,7 @@ DB 카탈로그로 옮길 때 `registry.js`의 조회 함수만 API 호출로 �
 - 상품 상세에서 예약을 시작하면 `saveTourBookingPrefill({ productSlug })` 로 전달된다.
 - 상품을 거치지 않고 바로 예약하면 `resolveProductSlug({ courseId, season })` 가
   고른 코스와 투어 날짜의 시즌으로 되짚는다 (`registry.js`).
-- 서버도 같은 판정을 한다 — 앱·챗 예약용 (`backend/services/product_catalog.py`).
+- 서버도 같은 판정을 한다 — 앱·챗 예약용 (japko-api `services/product_catalog.py`).
   상품을 늘리거나 시즌 구성을 바꾸면 그쪽도 함께 고친다.
 
 ## 주의

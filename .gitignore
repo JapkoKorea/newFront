@@ -60,5 +60,3 @@ skills-lock.json
 ss season_content.pdf
 *.pdf
 
-# DB 백업 덤프 (scripts/backup-db.sh)
-backups/

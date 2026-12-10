@@ -1,17 +1,18 @@
 # Japan Taxi Tour — Claude 작업 가이드
 
-비에이(美瑛) 지역 전문 택시투어 예약 서비스. React 프론트엔드 + FastAPI 백엔드 풀스택 구성.
+비에이(美瑛) 지역 전문 택시투어 예약 서비스의 **웹 저장소**(Next.js).
+API(FastAPI)와 서버 배포 구성은 별도 저장소 `JapkoKorea/japko-api` 에 있다. 전체 구조는 그 저장소의 `docs/ARCHITECTURE.md`.
 
 ## 아키텍처 요약
 
 | 레이어 | 기술 | 포트 |
 |--------|------|------|
 | Frontend | Next.js 15 + App Router | 3000 |
-| Backend | FastAPI + Uvicorn | 5000 (로컬), 8000 (컨테이너) |
+| API | FastAPI (별도 저장소 japko-api) | 5000 (로컬) |
 | UI | Tailwind CSS + Radix UI (`@/components/ui/`) | — |
 | 지도 | Google Maps JavaScript API | — |
 | 인증 | Kakao OAuth + JWT | — |
-| DB | MySQL (python-dotenv로 설정) | — |
+| DB | MySQL (API 저장소가 관리) | — |
 
 ## 개발 명령어
 
@@ -21,10 +22,9 @@ pnpm dev          # Next.js 개발 서버 (port 3000)
 pnpm build        # 프로덕션 빌드 → .next/
 pnpm start        # 프로덕션 서버 실행
 pnpm lint         # ESLint 검사
-
-# 백엔드 (port 5000)
-python backend/main.py
 ```
+
+API 는 japko-api 저장소에서 `uv run python main.py` 로 띄운다(port 5000).
 
 ## 절대 금지 사항
 
@@ -38,7 +38,6 @@ python backend/main.py
 ## 필수 준수 사항
 
 - 프론트엔드 환경변수: `NEXT_PUBLIC_*` 접두어 + `process.env.NEXT_PUBLIC_*`
-- 백엔드 환경변수: `python-dotenv` 사용
 - Google Maps API 응답은 좌표 사용 전 반드시 유효성 검사
 - Kakao OAuth 리디렉션 URI: 프론트/백 양쪽 동기화 유지
 
@@ -55,13 +54,6 @@ python backend/main.py
 - 폼 상태: React `useState`로 직접 관리
 - 라우팅: `next/link`, `next/navigation` 사용 (react-router-dom 금지)
 
-### Backend (FastAPI)
-- PEP 8 스타일 준수
-- 모든 요청/응답 스키마는 Pydantic 모델 정의
-- 라우터는 얇게 유지 — 비즈니스 로직은 `services/`에
-- I/O 작업(HTTP, DB)은 `async/await` 사용
-- 모든 함수 시그니처에 타입 힌트 필수
-
 ### Git 커밋 형식
 ```
 <type>: <description>
@@ -72,7 +64,10 @@ python backend/main.py
 
 ## API 계약
 
-- 모든 백엔드 라우트: `/api` 접두어
+API 응답 모양을 바꾸는 변경은 두 저장소를 같이 고친다. 요금·규정처럼 API 가 웹의 값을
+옮겨 적은 곳은 japko-api 의 `CLAUDE.md` "웹 저장소와 함께 고쳐야 하는 것" 표에 있다.
+
+- 모든 API 라우트: `/api` 접두어
 - Kakao OAuth 콜백: `POST /api/auth/kakao/callback`
 - CORS: 개발 환경 `localhost:3000`, 프로덕션은 실제 도메인 (`CORS_ALLOW_ORIGINS`)
 
@@ -119,16 +114,9 @@ japan-taxi-tour/
 │   ├── data/                   # 정적 콘텐츠 (tourCourses, company, guideContent)
 │   ├── lib/                    # api, appShell, sheet, reservationStatus 등
 │   └── assets/                 # 정적 이미지
-├── backend/                    # 백엔드 (FastAPI, port 5000)
-│   ├── main.py                 # 앱 팩토리, CORS, 라우터 등록
-│   ├── routers/                # admin, auth/, chat, courses, maps,
-│   │                           # payments, reservations, reviews, seo
-│   ├── services/               # DB·외부 연동 로직
-│   ├── dependencies/           # auth (JWT 검증)
-│   └── scripts/                # 일회성 스크립트
 ├── mobile/                     # Flutter 앱 (현재 보류)
 ├── public/assets/              # 상품 대표 이미지
-├── docs/                       # 기획·정책·배포 문서 (DEPLOY, DB_DESIGN 등)
+├── docs/                       # 화면 기획·정책 문서 (UX, SEO, 요금 정책)
 ├── package.json
 └── .env / .env.local           # git 제외
 ```
@@ -139,13 +127,12 @@ japan-taxi-tour/
 |------|------|
 | 예약 UI 수정 | `src/components/TaxiBooking.jsx` |
 | 지도 기능 | `src/components/MapContainer.jsx` |
-| 결제 흐름 | `src/components/PaymentPage.jsx`, `backend/routers/payments.py` |
-| 예약 조회/취소 | `src/components/ReservationCheckPage.jsx`, `backend/routers/reservations.py` |
+| 결제 흐름 | `src/components/PaymentPage.jsx` (API: japko-api `routers/payments.py`) |
+| 예약 조회/취소 | `src/components/ReservationCheckPage.jsx` (API: japko-api `routers/reservations.py`) |
 | 요금 안내 | `src/components/PricingDepositPage.jsx` |
-| 카카오 인증 | `src/components/LoginKakao.jsx`, `src/app/login/page.jsx`, `backend/routers/auth/kakao.py` |
+| 카카오 인증 | `src/components/LoginKakao.jsx`, `src/app/login/page.jsx` (API: japko-api `routers/auth/kakao.py`) |
 | 공통 UI 컴포넌트 | `src/components/ui/` (직접 수정 금지, variant 추가로) |
 | 모바일 시트/세이프에어리어 | `src/lib/sheet.js`, `src/app/globals.css` |
-| DB 로직 | `backend/services/` |
 | 라우팅/전역 상태 | `src/app/layout.jsx`, `src/lib/appShell.jsx` |
 | 상품 정의 | `src/products/items/`, `src/products/registry.js` |
-| 환경변수 | `.env.local` (gitignored) |
+| 환경변수 | `.env` (gitignored, `.env.example` 참고. `NEXT_PUBLIC_*` 만) |

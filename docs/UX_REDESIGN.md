@@ -250,11 +250,11 @@
 - **홈 방향: commerce-first 하이브리드.** 추천 코스 피드 + 검색 홈, 지도는 직접 만들기/커스터마이징에서.
 - **인증: 비로그인 탐색 허용, 결제 직전에서만 카카오 로그인.**
 - **웹 예약: 전용 2-pane 페이지로**(기존 `TaxiBooking` 모달 대체).
-- **후기·별점: 실제 시스템 구축**(로컬 MySQL). 스키마는 `DB_DESIGN.md` 6장.
+- **후기·별점: 실제 시스템 구축**(로컬 MySQL). 스키마는 `japko-api/docs/DB_DESIGN.md` 6장.
 - **송영(transfer): 별도 진입**(홈 토글 아님). 기사 견적 확답 필요 → 견적 플로우. 아래 9장.
 - **직접 코스 만들기(빈 빌더): 1차 포함.** 추천 코스 없이도 본인 경로 즉시 생성 가능.
 
-남은 질문(세부): `DB_DESIGN.md` 10장 참고(코스 시드 출처, 후기 사진 저장소, 기사 계정 운영 방식 등).
+남은 질문(세부): `japko-api/docs/DB_DESIGN.md` 10장 참고(코스 시드 출처, 후기 사진 저장소, 기사 계정 운영 방식 등).
 
 ---
 
@@ -287,8 +287,8 @@
 [예약금 결제] -> confirmed   status: declined
 ```
 상태: `requested -> quoted -> accepted -> paid -> confirmed`(거절 declined / 만료 expired / 기사거절 rejected).
-데이터: `transfer_details` + `reservation_quotes`(견적 이력) — `DB_DESIGN.md` 5장. 관리자 견적 입력은
-`TODO_ADMIN_QUOTE.md`와 동일 시스템.
+데이터: `transfer_details` + `reservation_quotes`(견적 이력) — `japko-api/docs/DB_DESIGN.md` 5장. 관리자 견적 입력은
+`japko-api/docs/TODO_ADMIN_QUOTE.md`와 동일 시스템.
 
 ### 9.2 와이어프레임 — 송영 입력
 ```

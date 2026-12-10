@@ -43,8 +43,8 @@ local dates at the tour destination (Asia/Tokyo).
 | Time change request | 1+ day before |
 | Same day | reservation is inactive; consult support |
 
-Implemented in `backend/services/refund_service.py` (`FULL_REFUND_DAYS`) and
-`backend/services/change_request_service.py` (`DATE_CHANGE_MIN_DAYS`,
+Implemented in the API repo (japko-api) `services/refund_service.py` (`FULL_REFUND_DAYS`) and
+`services/change_request_service.py` (`DATE_CHANGE_MIN_DAYS`,
 `TIME_CHANGE_MIN_DAYS`). Keep the three in sync.
 
 ### 1.4 Minimum Bookable Duration

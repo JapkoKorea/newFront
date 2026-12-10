@@ -6,7 +6,7 @@
 // 백엔드에도 라벨이 있지만(reservation_admin_service.STATUS_LABELS) 그쪽은
 // 서버가 만드는 에러 문장용이라 성격이 다르다. 화면 표기와 합치지 않는다.
 //
-// 상태 자체의 의미와 전이 규칙은 backend/services/reservation_admin_service.py
+// 상태 자체의 의미와 전이 규칙은 API 저장소(japko-api)의 services/reservation_admin_service.py
 // 가 정본이다. 여기는 그것을 사람이 읽는 말로 옮긴 것뿐이다.
 
 export const RESERVATION_STATUS = {

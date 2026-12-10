@@ -275,7 +275,7 @@
 | P1 | tours 목록 -> products 통합/리디렉션 결정 | 라우팅 | 이중화 해소 |
 | P2 | `/tours/[id]` 빌더화 + `/tours/new` 빈 상태 | 빌더 재정비 | 지도 단일화 |
 | P2 | `/booking` 3단계 축소 + 컴포넌트 분해 | `TaxiBooking.jsx` | 유지보수 |
-| P2 | 후기·별점 백엔드(`DB_DESIGN.md` 6장) | BE + FE | 커머스 신뢰요소 |
+| P2 | 후기·별점 백엔드(`japko-api/docs/DB_DESIGN.md` 6장) | BE + FE | 커머스 신뢰요소 |
 | P3 | 9개 tourCourses -> products/items 이관 | 데이터 | 카탈로그 단일화 |
 | P3 | `/profile` 마이페이지, 휠스크롤 개선 | 신규/개선 | 완성도 |
 

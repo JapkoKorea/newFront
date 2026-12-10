@@ -29,7 +29,7 @@ export function getHourlyRate(vehicleType) {
 //
 // 임박 예약은 배차 조율 부담이 커서 예약금이 올라간다.
 // 상품 데이터(src/products/items/*.js)의 reservationFees 와 값을 맞춰야 한다.
-// 실제 청구 금액은 백엔드가 결정하므로 backend/routers/payments.py 도 함께 본다.
+// 실제 청구 금액은 백엔드가 결정하므로 API 저장소(japko-api)의 routers/payments.py 도 함께 본다.
 
 export const BASE_DEPOSIT_KRW = 15000
 export const LAST_MINUTE_DEPOSIT_KRW = 20000
