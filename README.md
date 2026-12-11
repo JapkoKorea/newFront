@@ -11,6 +11,7 @@
 | [japko-api](https://github.com/JapkoKorea/japko-api) | API(FastAPI), DB, 서버 배포 구성 |
 
 전체 구조, 요청 흐름, 배포는 japko-api 의 [docs/ARCHITECTURE.md](https://github.com/JapkoKorea/japko-api/blob/main/docs/ARCHITECTURE.md) 에 있다.
+실제 서비스가 어떻게 돌아가는지(문의부터 배차 확정까지, 식당 예약 대행)는 [docs/SERVICE_FLOW.md](docs/SERVICE_FLOW.md) 에 있다.
 
 ## 구성
 
@@ -72,6 +73,7 @@ mobile/           Flutter 앱 (보류)
 
 | 문서 | 내용 |
 |---|---|
+| `docs/SERVICE_FLOW.md` | 실제 서비스 흐름: 택시투어 문의·결제·배차 확정, 투어 전 알림(계획), 식당 예약 대행 |
 | `docs/PRICING_DEPOSIT_POLICY.md` | 요금·예약금·정산 정책 |
 | `docs/UX_REDESIGN.md`, `docs/WEB_REDESIGN.md` | 화면 재설계 방향과 와이어프레임 |
 | `docs/SEO_GEO_PLAN.md` | 검색·AI 답변용 문구 원칙 |
