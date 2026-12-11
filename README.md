@@ -74,6 +74,7 @@ mobile/           Flutter 앱 (보류)
 | 문서 | 내용 |
 |---|---|
 | `docs/SERVICE_FLOW.md` | 실제 서비스 흐름: 택시투어 문의·결제·배차 확정, 투어 전 알림(계획), 식당 예약 대행 |
+| `docs/CUSTOMER_JOURNEY.md` | 택시투어 고객 여정 지도: 단계별 불편한 점과 개선 우선순위 |
 | `docs/PRICING_DEPOSIT_POLICY.md` | 요금·예약금·정산 정책 |
 | `docs/UX_REDESIGN.md`, `docs/WEB_REDESIGN.md` | 화면 재설계 방향과 와이어프레임 |
 | `docs/SEO_GEO_PLAN.md` | 검색·AI 답변용 문구 원칙 |
