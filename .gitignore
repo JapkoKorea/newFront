@@ -6,6 +6,10 @@ dist/
 .next/
 out/
 
+# Playwright 스모크 결과
+test-results/
+playwright-report/
+
 # 환경변수
 .env
 .env.*

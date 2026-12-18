@@ -1,5 +1,6 @@
 'use client'
 
+import { useId } from 'react'
 import { X, Clock, MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button.jsx'
 import { useModalDismiss } from '@/lib/useModalDismiss.js'
@@ -11,6 +12,7 @@ import { SHEET_OVERLAY, SHEET_PANEL_FLEX, SHEET_BODY } from '@/lib/sheet.js'
  */
 export default function CourseSelectModal({ isOpen, onClose, productName, courses, onSelect }) {
   const overlay = useModalDismiss(isOpen, onClose)
+  const titleId = useId()
   if (!isOpen) return null
 
   return (
@@ -19,12 +21,15 @@ export default function CourseSelectModal({ isOpen, onClose, productName, course
       {...overlay}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
         className={`${SHEET_PANEL_FLEX} max-w-2xl`}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between border-b p-6">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">코스 선택</h2>
+            <h2 id={titleId} className="text-xl font-bold text-gray-900">코스 선택</h2>
             <p className="mt-1 text-sm text-gray-500">
               {productName}에서 진행할 코스를 골라 주세요. 예약 중에도 바꿀 수 있습니다.
             </p>

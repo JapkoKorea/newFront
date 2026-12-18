@@ -29,10 +29,13 @@
 japko-api 를 먼저 띄운다(포트 5000, 그 저장소 README 참고).
 
 ```bash
+corepack enable         # pnpm 을 package.json 의 packageManager(pnpm@10.4.1)로 맞춘다
 cp .env.example .env    # 값은 담당자에게 따로 받는다. 커밋 금지
 pnpm install
 pnpm dev                # http://localhost:3000
 ```
+
+- 예전에 pnpm 8 로 깐 `node_modules` 가 있으면 `pnpm install` 이 실패한다. `rm -rf node_modules` 후 다시 설치한다
 
 - 반드시 3000 포트로 띄운다. API 의 CORS 가 `http://localhost:3000` 만 허용한다
 - `.env` 에는 `NEXT_PUBLIC_*` 만 들어간다. 브라우저에 그대로 노출되므로 비밀값을 넣지 않는다
@@ -43,11 +46,17 @@ pnpm dev                # http://localhost:3000
 ```bash
 pnpm lint
 pnpm build
+pnpm e2e                # 390px 예약 흐름 스모크. 이 서버 밖 요청(API·지도)을 끊고 돈다(로컬은 시스템 Chrome)
+E2E_LIVE=1 pnpm e2e     # API·지도 키를 띄웠을 때 지도까지 본다. 아래 조건 참고
 ```
+
+- `E2E_LIVE=1` 은 스모크 서버가 `http://127.0.0.1:3100` 이라 API 의 CORS(기본 `http://localhost:3000` 만 허용)에 막힌다. API 를 `CORS_ALLOW_ORIGINS=http://localhost:3000,http://127.0.0.1:3100` 으로 띄우고, 지도 키의 HTTP 리퍼러 제한에도 이 주소가 있어야 한다
+
+검사(GitHub Actions `check`, `.github/workflows/check.yml`)는 main push 와 PR 때 돈다. 위 검사와 API 저장소와의 값 비교를 한다.
 
 ## 작업 규칙
 
-- 브랜치(`feat/…`, `fix/…`)에서 작업한다. `main` 은 보호된다
+- `main` 에 직접 push 한다(관리자 우회). 검사(`check`)는 main push 와 PR 때 돈다
 - 커밋 메시지: `<type>: <설명>` — `feat` `fix` `refactor` `docs` `style` `test`
 - 금지: `.env` 커밋, API 키 하드코딩, 액세스 토큰을 `localStorage`/`sessionStorage` 에 저장
 - 인증이 필요한 API 는 `src/lib/api.js` 의 `apiFetch` 로 부른다(401 이면 갱신 후 한 번 재시도)

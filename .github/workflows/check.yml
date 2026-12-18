@@ -1,0 +1,125 @@
+# 웹 검사. 설계는 japko-api 의 docs/VERIFY_PLAN.md 3.1.4, 3.3, 3.4.
+#
+# - web: pnpm 10 설치(설치 스크립트 엄격) → lint → 운영 빌드 → 390px 예약 흐름 스모크
+# - shared-values: API 저장소 main 을 받아 두 저장소에 옮겨 적은 값(요금, 예약금, 기한,
+#   상태 코드, 상품 slug)이 같은지 본다. 값을 바꿀 때는 API 를 먼저 push 하고 웹을 나중에 push 한다.
+#
+# 나중에 CD 워크플로가 workflow_call 로 이 파일을 부르고 needs 로 잇는다. 그러면 이 파일의
+# job 은 모두 배포를 막는다. 막지 않을 검사는 단계에 continue-on-error 를 건다.
+# 부르는 쪽 concurrency 와 겹치지 않게 여기에는 최상단 concurrency 를 두지 않는다.
+# 비밀값은 쓰지 않는다. 공개 저장소라 로그와 artifact 는 누구나 본다.
+
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main] # CD 를 붙일 때 지운다. CD 가 workflow_call 로 부르므로 남기면 두 번 돈다
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      # 빌드에 박히는 공개 값. 비밀값이 아니라 평문으로 둔다. 지도 키는 비운다.
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:5000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_PUBLIC_KAKAO_CLIENT_ID: ci-placeholder
+      NEXT_PUBLIC_KAKAO_REDIRECT_URI: http://localhost:3000/login
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+
+      # pnpm 은 package.json 의 packageManager(pnpm@10.4.1)를 따른다.
+      - run: corepack enable
+
+      # 설치 스크립트가 있는 새 의존성이 들어오면 여기서 실패한다. package.json 의
+      # pnpm.onlyBuiltDependencies(허용) 나 pnpm.ignoredBuiltDependencies(무시) 중 하나에 넣는다.
+      - run: pnpm install --frozen-lockfile --config.strict-dep-builds=true
+
+      # 경고가 남아 있어 --max-warnings 0 은 걸지 않는다.
+      - run: pnpm lint
+
+      - run: pnpm build
+
+      # 스모크는 아직 배포를 막지 않으므로 브라우저 설치(apt)가 흔들려도 job 을 실패시키지 않는다.
+      - id: browsers
+        run: pnpm exec playwright install --with-deps chromium
+        continue-on-error: true # 스모크 단계의 continue-on-error 를 지울 때 같이 지운다
+
+      - if: steps.browsers.outcome == 'failure'
+        run: echo "::warning title=smoke::Playwright 브라우저 설치가 실패해 스모크 테스트를 건너뛰었다"
+
+      # 이 서버 밖으로 나가는 요청(API·지도)을 끊은 채 운영 빌드로 예약자 정보 단계까지 누른다.
+      - id: smoke
+        if: steps.browsers.outcome == 'success'
+        run: pnpm e2e
+        continue-on-error: true # main 에서 스모크가 연속 10번 통과하면 이 줄을 지운다
+
+      - if: steps.smoke.outcome == 'failure'
+        run: echo "::warning title=smoke::예약 흐름 스모크 테스트가 실패했다. smoke-trace artifact 를 확인한다"
+
+      # 재시도(retries: 1) 끝에 통과한 실행은 "연속 10번 통과"에 세지 않도록 경고로 남긴다.
+      - id: flaky
+        if: steps.smoke.outcome == 'success'
+        run: |
+          flaky=$(node -p "require('./playwright-report/results.json').stats.flaky")
+          if [ "$flaky" != "0" ]; then
+            echo "::warning title=smoke::스모크 테스트가 재시도 끝에 통과했다(flaky ${flaky}건). 연속 통과로 세지 않는다. smoke-trace artifact 를 확인한다"
+            echo "flaky=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # 실패했거나 재시도한 실행에만 trace·스크린샷을 남긴다. 시험 입력은 가짜 값뿐이다.
+      - if: steps.smoke.outcome == 'failure' || steps.flaky.outputs.flaky == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smoke-trace
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  shared-values:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: checkout web (this repo)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # 공개 저장소라 토큰 없이 읽힌다. 비교 스크립트는 API 저장소에 있다(scripts/check_shared_values.py).
+      - name: checkout api main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JapkoKorea/japko-api
+          ref: main
+          path: api
+          persist-credentials: false
+
+      - name: api commit
+        run: echo "api main $(git -C api rev-parse HEAD)"
+
+      # 스크립트가 웹의 src/lib/pricing.js, reservationStatus.js 를 node 로 불러 읽는다.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+
+      # 표준 라이브러리만 쓴다. 러너의 python3 로 설치 없이 돈다.
+      - name: compare shared values
+        run: python3 api/scripts/check_shared_values.py --web . --api api

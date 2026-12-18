@@ -17,12 +17,27 @@ API(FastAPI)와 서버 배포 구성은 별도 저장소 `JapkoKorea/japko-api` 
 ## 개발 명령어
 
 ```bash
+# 준비 (pnpm 은 package.json 의 packageManager = pnpm@10.4.1 을 corepack 이 맞춰 준다)
+corepack enable
+pnpm install      # pnpm 8 로 깔린 node_modules 가 남아 있으면 실패한다. rm -rf node_modules 후 다시
+
 # 프론트엔드
 pnpm dev          # Next.js 개발 서버 (port 3000)
 pnpm build        # 프로덕션 빌드 → .next/
 pnpm start        # 프로덕션 서버 실행
-pnpm lint         # ESLint 검사
+pnpm lint         # ESLint 검사 (경고는 남아 있다. 오류 0 이면 통과)
+
+# 예약 흐름 스모크 (pnpm build 다음에. 390px, 3100 포트의 standalone 서버)
+pnpm e2e              # 이 서버 밖 요청(API·지도)을 끊고 예약자 정보 단계까지. 로컬은 시스템 Chrome
+E2E_LIVE=1 pnpm e2e   # API(5000)와 지도 키를 띄웠을 때. 지도가 실제로 뜨는지까지 본다
+                      # 조건: API 를 CORS_ALLOW_ORIGINS=http://localhost:3000,http://127.0.0.1:3100 으로 띄우고,
+                      # 지도 키의 HTTP 리퍼러 제한에 http://127.0.0.1:3100 이 있어야 한다
 ```
+
+- 설치 스크립트가 있는 의존성을 새로 넣으면 CI 의 `pnpm install --frozen-lockfile --config.strict-dep-builds=true` 가 실패한다.
+  `package.json` 의 `pnpm.onlyBuiltDependencies`(허용) 나 `pnpm.ignoredBuiltDependencies`(무시) 중 하나에 넣는다.
+- CI 는 `.github/workflows/check.yml`: install·lint·build·스모크(`web`), 두 저장소 값 비교(`shared-values`).
+  설계는 japko-api 의 `docs/VERIFY_PLAN.md`. 요금·규정 값을 바꿀 때는 API 를 먼저 push 하고 웹을 나중에 push 한다.
 
 API 는 japko-api 저장소에서 `uv run python main.py` 로 띄운다(port 5000).
 
@@ -114,6 +129,8 @@ japan-taxi-tour/
 │   ├── data/                   # 정적 콘텐츠 (tourCourses, company, guideContent)
 │   ├── lib/                    # api, appShell, sheet, reservationStatus 등
 │   └── assets/                 # 정적 이미지
+├── e2e/                        # 예약 흐름 스모크 (Playwright, playwright.config.js)
+├── .github/workflows/check.yml # CI: install·lint·build·스모크, 두 저장소 값 비교
 ├── mobile/                     # Flutter 앱 (현재 보류)
 ├── public/assets/              # 상품 대표 이미지
 ├── docs/                       # 화면 기획·정책 문서 (UX, SEO, 요금 정책)

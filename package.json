@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "e2e": "playwright test",
     "mobile:doctor": "bash -lc 'cd mobile && flutter doctor -v'",
     "mobile:pub:get": "bash -lc 'cd mobile && flutter pub get'",
     "mobile:analyze": "bash -lc 'cd mobile && flutter analyze'",
@@ -69,13 +70,22 @@
     "zod": "^3.24.4"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "3.3.1",
     "@eslint/js": "^9.25.0",
+    "@playwright/test": "1.66.1",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "eslint": "^9.25.0",
     "eslint-config-next": "^15.3.2",
     "globals": "^16.0.0",
     "tw-animate-css": "^1.2.9"
+  },
+  "pnpm": {
+    "ignoredBuiltDependencies": [
+      "@tailwindcss/oxide",
+      "sharp",
+      "unrs-resolver"
+    ]
   },
   "packageManager": "pnpm@10.4.1+sha512.c753b6c3ad7afa13af388fa6d808035a008e30ea9993f58c6663e2bc5ff21679aa834db094987129aa4d488b86df57f7b634981b2f827cdcacc698cc0cfb88af"
 }
