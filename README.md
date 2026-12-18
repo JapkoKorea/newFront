@@ -54,6 +54,33 @@ E2E_LIVE=1 pnpm e2e     # API·지도 키를 띄웠을 때 지도까지 본다. 
 
 검사(GitHub Actions `check`, `.github/workflows/check.yml`)는 main push 와 PR 때 돈다. 위 검사와 API 저장소와의 값 비교를 한다.
 
+## 배포
+
+**아직 운영 서버는 없다.** 구성만 정해 두었고, 지금 돌아가는 것은 검사(`check`)까지다.
+
+```
+개발자 ─push→ GitHub Actions ─검사 통과→ 이미지 빌드 → GHCR(공개)
+                                              │
+                         SSH 로 서버의 deploy.sh 실행 (이미지 pull)
+                                              ↓
+손님 ─HTTPS→ AWS Lightsail(서울, 2GB 한 대)
+             nginx + Let's Encrypt ─→ docker compose: web(3000) · api(8000) · chat-worker · mysql
+                                       DB 백업 → Lightsail 버킷(서울, 암호화)
+```
+
+- 도메인 `japkokorea.com`(웹), `api.japkokorea.com`(API). Lightsail 에서 등록하고 DNS 도 Lightsail 에 둔다
+- 웹 이미지는 `ghcr.io/japkokorea/newfront-web:<커밋 SHA>`. 이 저장소의 `Dockerfile` 로 빌드한다
+- 배포 관문은 검사다. main 에 바로 push 하되, 검사가 빨간불인 커밋은 서버에 올라가지 않는다(배포 단계를 만들 때 이렇게 묶는다)
+- 웹 빌드 값 `NEXT_PUBLIC_*` 는 GitHub 저장소 수준 Variables 에 둔다. 브라우저에 그대로 보이는 값이라 비밀값은 넣지 않는다
+- 배포용 서버 주소와 SSH 키는 GitHub Environment `production` 의 Secrets 에 둔다(main 에서만 쓸 수 있다)
+- 요금·예약금·취소 규정을 바꿀 때는 **API 를 먼저 push 하고 웹을 나중에** push 한다. 반대로 하면 값 비교 검사가 실패한다
+
+| 문서 (japko-api 저장소) | 내용 |
+|---|---|
+| [docs/DEPLOY.md](https://github.com/JapkoKorea/japko-api/blob/main/docs/DEPLOY.md) | 서버 만들기, nginx, CI·CD, 백업·복구, 감시. 앞부분 "진행 상태" 표에 남은 일이 있다 |
+| [docs/VERIFY_PLAN.md](https://github.com/JapkoKorea/japko-api/blob/main/docs/VERIFY_PLAN.md) | 자동 검사가 무엇을 왜 보는지 |
+| [CLAUDE.md](https://github.com/JapkoKorea/japko-api/blob/main/CLAUDE.md) | 웹과 API 에서 같이 고쳐야 하는 값 목록 |
+
 ## 작업 규칙
 
 - `main` 에 직접 push 한다(관리자 우회). 검사(`check`)는 main push 와 PR 때 돈다
